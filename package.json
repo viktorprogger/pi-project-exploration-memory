@@ -2,6 +2,23 @@
   "name": "pi-project-exploration-memory",
   "version": "0.1.0",
   "description": "Project-local exploration memory extension for Pi",
+  "license": "MIT",
+  "author": "viktorprogger",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/viktorprogger/pi-project-exploration-memory.git"
+  },
+  "homepage": "https://github.com/viktorprogger/pi-project-exploration-memory#readme",
+  "bugs": {
+    "url": "https://github.com/viktorprogger/pi-project-exploration-memory/issues"
+  },
+  "keywords": [
+    "pi",
+    "pi-coding-agent",
+    "project-memory",
+    "source-evidence",
+    "developer-tools"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22.19"
@@ -18,7 +35,8 @@
     "extensions",
     "skills",
     "src",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "tsx --test",

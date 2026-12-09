@@ -5,11 +5,11 @@ description: Research and author source-backed project memory for a business fun
 
 # Project exploration memory
 
-Use this skill for bounded exploration whose result should be reusable. Current source and runtime behavior are factual authority; PEM is evidence-led but not infallible. This skill is the only role permitted to research source/history/maps and mutate PEM.
+Use this skill for bounded project exploration whose result should be reusable. Current source and runtime behavior are factual authority; PEM is evidence-led but not infallible. Only scouts perform broad project source/history/map research and mutate PEM. Applicability follows the task's project scope, not the launch directory; non-project configuration or user-tool installation needs no PEM lookup, project bootstrap, or publication.
 
 ## Roles and workflow
 
-- **Lead:** consumes relevant PEM documents, user requirements, governing instructions, plans, and execution/verification reports. The lead does not explore source, history, maps, or directly mutate PEM. Missing, stale, insufficient, or contradictory knowledge is routed to a scout; after verified publication the lead re-reads PEM before continuing. Unavailable PEM blocks dependent claims; there is no direct-source fallback or fabricated memory.
+- **Lead:** primarily relies on relevant PEM documents for project work, plus user requirements, governing instructions, plans, and execution/verification reports. It may directly read known, exact source/config/doc locations and linked references for bounded questions that do not require discovering business-function rules; these reads need no scout publication. Broad source/history/map discovery and direct PEM mutation are not permitted. Missing, stale, insufficient, or contradictory knowledge needed for PEM-dependent claims is routed to a scout; after verified publication the lead re-reads PEM before continuing. Unavailable PEM blocks those claims, not allowed focused reads or non-project work; no direct-source fallback or fabricated memory. Follow `project-memory-reading` for these boundaries.
 - **Scout/source-writing explorer:** performs the bounded source, history, and optional map research requested by the lead, then publishes or refreshes PEM. Existing CTX maps are optional aids; do not initialize, regenerate, or mutate them during research. `ast-grep` and outline tools are scout-only.
 - **Bounded author/verifier:** may read exact assigned source, diffs, and tests to implement or independently verify its slice, but does not perform broad/domain discovery or mutate PEM. Ask the lead for a scout when material knowledge is missing.
 

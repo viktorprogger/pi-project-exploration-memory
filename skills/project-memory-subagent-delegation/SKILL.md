@@ -1,11 +1,13 @@
 ---
 name: project-memory-subagent-delegation
-description: Build role-aware, task-scoped PEM context for every subagent delegation, with compatible full snapshots when macros are unsupported.
+description: Prepare task-scoped context for subagents, using PEM snapshots for project work and relevant direct inputs for non-project tasks.
 ---
 
 # Project-memory subagent delegation
 
 This applies to **every** delegation, including explorer/scout delegation, whenever a launcher exists. It does not install or change a launcher and does not change runtime macro behavior.
+
+The PEM requirements below apply only to project-scoped work, regardless of launch directory. For non-project tasks (e.g. user-wide assistant configuration or tool installation), pass relevant actual files/docs, requirements, and constraints directly, and state that there is no project/PEM context. Skip PEM lookup, snapshots, and macros; do not invent a project or force scout publication merely to delegate. This is not a fallback for missing or unavailable PEM in project work.
 
 ## Select and pass context
 

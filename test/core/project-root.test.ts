@@ -40,7 +40,7 @@ test("project selection rejects missing and non-directory roots with observable 
   } finally { await p.cleanup(); }
 });
 
-test("memory paths reject traversal, separators, and symlink components", async () => {
+test("memory paths reject traversal and separators but allow symlink components", async () => {
   const p = await tempProject();
   try {
     for (const value of ["../outside", "a/../../outside", "/outside", "a/../b", "a//b", "./a", "a\\b", "a\0b"]) {
@@ -52,20 +52,19 @@ test("memory paths reject traversal, separators, and symlink components", async 
     const memory = path.join(p.root, ".pi", "project-exploration-memory");
     await mkdir(path.join(p.root, ".pi"), { recursive: true });
     await symlink(os.tmpdir(), memory);
-    assert.throws(() => containedMemoryPath(p.root, "child"), error =>
-      isCategory("invalid_reference")(error) && (error as Error).message.includes("Memory path contains a symbolic link"));
+    assert.equal(containedMemoryPath(p.root, "child"), path.join(memory, "child"));
 
     const p2 = await tempProject();
     try {
       await symlink(os.tmpdir(), path.join(p2.root, ".pi"));
-      assert.throws(() => containedMemoryPath(p2.root), /Memory path contains a symbolic link/);
+      assert.equal(containedMemoryPath(p2.root), path.join(p2.root, ".pi", "project-exploration-memory"));
     } finally { await p2.cleanup(); }
 
     const nested = path.join(p.root, ".pi", "project-exploration-memory", "nested");
     await rm(memory, { recursive: true, force: true });
     await mkdir(path.dirname(nested), { recursive: true });
     await symlink(os.tmpdir(), nested);
-    assert.throws(() => containedMemoryPath(p.root, "nested/file"), /Memory path contains a symbolic link/);
+    assert.equal(containedMemoryPath(p.root, "nested/file"), path.join(nested, "file"));
   } finally { await p.cleanup(); }
 });
 
@@ -88,8 +87,7 @@ test("source reader enforces project containment and regular UTF-8 files", async
       isCategory("source_unavailable")(error) && (error as Error).message === "Source is not a regular file: src");
     const outsideFile = path.join(outside, "outside.ts"); await writeFile(outsideFile, "outside");
     await symlink(outsideFile, path.join(p.root, "src", "outside.ts"));
-    await assert.rejects(() => reader.read("src/outside.ts"), error =>
-      isCategory("invalid_reference")(error) && (error as Error).message === "Source symlink resolves outside the selected project");
+    assert.equal((await reader.read("src/outside.ts")).text, "outside");
     await mkdir(path.join(p.root, "dir"));
     await symlink(path.join(p.root, "dir"), path.join(p.root, "src", "dir-link"));
     await assert.rejects(() => reader.read("src/dir-link"), error =>
@@ -118,8 +116,6 @@ test("fallback messages handle uncoded public failures", async () => {
 
   const p = await tempProject();
   try {
-    await mkdir(path.join(p.root, ".pi", "project-exploration-memory"), { recursive: true });
-    await assert.throws(() => containedMemoryPath(p.root, "a".repeat(300)), isCategory("persistence"));
     await writeFile(path.join(p.root, "a.ts"), "x");
     const reader = createSourceReader(p.root, { readFile: async () => { throw "read failed"; } });
     await assert.rejects(() => reader.read("a.ts"), error =>

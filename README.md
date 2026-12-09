@@ -2,7 +2,15 @@
 
 A provider-free Pi package for saving reusable, project-local explanations of business functions. Documents capture business meaning, constraints, data flow, and source evidence without modifying source files.
 
+Repository: [viktorprogger/pi-project-exploration-memory](https://github.com/viktorprogger/pi-project-exploration-memory)
+
+## Requirements
+
+Node.js 22.19 or newer (the package's `engines` target) and a working Pi installation.
+
 ## Install and run
+
+The package is not yet published to npm. Install it from a local checkout:
 
 ```sh
 pi install -l /absolute/path/to/pi-project-exploration-memory
@@ -67,3 +75,7 @@ npm run smoke
 `npm run check` runs typecheck, the deterministic test suite, enforced 100% c8 coverage, and the mutation gate (at least 85%).
 
 Tests use temporary projects and provider-free Pi hosts. The extension preserves Pi's built-in read/write/edit tools and performs no source or Git mutation.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

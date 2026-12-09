@@ -1,4 +1,4 @@
-import { lstatSync, realpathSync, statSync } from "node:fs";
+import { realpathSync, statSync } from "node:fs";
 import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import type { SourceReader } from "./contracts.ts";
@@ -52,28 +52,7 @@ export function resolveProject(cwd: string, project?: string): ResolvedProject {
     memoryRoot: path.join(selected, MEMORY_DIRECTORY)
   };
 }
-function rejectMemorySymlinks(projectRoot: string, candidate: string): void {
-  const relative = path.relative(projectRoot, candidate);
-  /* Stryker disable next-line MethodExpression -- path.relative normalizes valid descendants, so it cannot produce empty components. */
-  const components = relative.split(path.sep).filter(Boolean);
-  let current = projectRoot;
-  for (const component of components) {
-    current = path.join(current, component);
-    try {
-      const info = lstatSync(current);
-      if (info.isSymbolicLink()) {
-        throw domainError("invalid_reference", `Memory path contains a symbolic link: ${current}`);
-      }
-    } catch (error) {
-      if (error instanceof ExplorationMemoryError) throw error;
-      if (codeOf(error) === "ENOENT") break;
-      /* c8 ignore next -- Node lstat errors provide a code; this fallback is defensive only. */
-      throw domainError("persistence", `Cannot inspect memory path (${codeOf(error) ?? "filesystem error"})`, error);
-    }
-  }
-}
-
-/** Return a path below the fixed memory directory, safely even when storage has not been created yet. */
+/** Return a path below the fixed memory directory, safely even when storage has not been created yet; symlinked components are permitted. */
 export function containedMemoryPath(projectRoot: string, relative = ""): string {
   const root = canonicalDirectory(projectRoot, "project root");
   const memoryRoot = path.join(root, MEMORY_DIRECTORY);
@@ -85,8 +64,6 @@ export function containedMemoryPath(projectRoot: string, relative = ""): string 
     throw domainError("invalid_reference", "Memory path escapes the selected project");
   }
   /* Stryker restore all */
-
-  rejectMemorySymlinks(root, candidate);
   return candidate;
 }
 export interface SourceReaderOptions {
@@ -94,7 +71,7 @@ export interface SourceReaderOptions {
   readFile?: (absolutePath: string) => Promise<Uint8Array>;
 }
 
-/** Create a reader whose every operation validates lexical and realpath containment before opening. */
+/** Create a reader that validates lexical containment, follows symlinks, and requires a regular UTF-8 file. */
 export function createSourceReader(projectRoot: string, options: SourceReaderOptions = {}): SourceReader {
   const root = canonicalDirectory(projectRoot, "project root");
   const open = options.readFile ?? (async (absolutePath: string) => new Uint8Array(await readFile(absolutePath)));
@@ -114,9 +91,6 @@ export function createSourceReader(projectRoot: string, options: SourceReaderOpt
       let actual: string;
       try {
         actual = await realpath(lexical);
-        if (!contained(root, actual)) {
-          throw domainError("invalid_reference", "Source symlink resolves outside the selected project");
-        }
         if (!(await stat(actual)).isFile()) {
           throw domainError("source_unavailable", `Source is not a regular file: ${sourcePath}`);
         }

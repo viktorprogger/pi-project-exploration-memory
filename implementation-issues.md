@@ -9,6 +9,14 @@
 - **Outside scope:** changing the third-party loader or its dependencies is not authorized for this task.
 - **Follow-up:** consider an upstream `pi-subagents-lite` package-resource discovery fix (or an officially supported resource-registration mechanism), then remove or supersede this local visibility workaround after compatibility is verified on fresh machines.
 
+## Pre-existing integration test mismatch for the project tool parameter
+
+- **Evidence:** `extensions/project-exploration-memory/index.ts:14` declares the `project` parameter as `"Optional project context."`, while `test/integration/extension.test.ts:49` expects `"Explicit project directory; relative paths resolve from Pi's cwd."`. The full suite reports 109 tests, 108 pass, 1 fail; neither file was modified by the symlink-policy change.
+- **Affected paths:** `extensions/project-exploration-memory/index.ts`, `test/integration/extension.test.ts`.
+- **Impact:** `npm test` exits non-zero, and the aborted integration test leaves some lines unexecuted, so c8 reports 99.82% statements/lines and 99.49% branches instead of the configured 100% (uncovered examples: `extensions/project-exploration-memory/index.ts:345`, `src/core/storage.ts:16,105,156`). `src/core/project-root.ts` remains at 100%.
+- **Outside scope:** the mismatch is unrelated to the approved symlink-policy change; no test or extension behavior was changed to close it.
+- **Follow-up:** decide which description is authoritative and align the extension schema and the integration expectation, then re-run the full coverage gate.
+
 ## Global mutation gate remains below its configured threshold
 
 - **Evidence:** `npm run check` passed typecheck, 108 tests, and c8 coverage at 100% for statements, branches, functions, and lines. Its Stryker phase exited 1 at 84.65% against the configured 85% break threshold: 2,011 mutants killed, 51 timed out, 374 survived, and 0 had no coverage or errors. The configured mutation scope is all `src/**/*.ts` and `extensions/**/*.ts` in `stryker.config.mjs`.
